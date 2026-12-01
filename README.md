@@ -1,42 +1,109 @@
-# LagSlice ⚡ (نسخه‌ی Rust)
+<h1 align="center">LagSlice</h1>
 
-بازنویسی LagSlice از پایتون/PyQt6 به **Rust + Tauri 2** — برنامه‌ی ویندوزی **رله‌ی RTMP** برای استریم (Meld Studio + سرورهای MasterStream)، با رابط فارسی راست‌به‌چپ و اجرای با دسترسی ادمین. از ۰٫۹٫۱۲ برنامه فقط رله است: صفحه‌ی «برنامه‌ها» و موتور محدودیت (رزرو آپلود، سقف per-app، جارو) کامل حذف شده‌اند و رله اولین صفحه‌ی برنامه است.
+<p align="center">
+  <b>Free, open-source adaptive RTMP relay &amp; live stream optimizer for Windows (Rust + Tauri v2).</b><br>
+  Built for Meld Studio &amp; MasterStream streamers — stabilizes RTMP ingest, scans optimal servers, and monitors stream health in real time.
+</p>
 
-## تغییرات نسخه‌های اخیر
+<p align="center">
+  <a href="https://github.com/thaarfknight-star/LagSlice/releases/latest"><b>Download</b></a> ·
+  <a href="#install">Install</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#development">Development</a> ·
+  <a href="CHANGELOG_FA.md">Changelog</a>
+</p>
 
-- **نسخه‌ی 0.9.13 — بازطراحی ظاهری با الهام از DownBolt:** پس‌زمینه‌ی سرمه‌ای با هاله‌های فیروزه‌ای/نیلی، کارت‌های گرادیانی، دکمه‌ی اصلی گرادیان با هاله، ورودی‌های تیره با رینگ فوکوس؛ سه تم حفظ شده‌اند؛ فقط ظاهری، بدون تغییر رفتار.
-- **نسخه‌ی 0.9.12 — بازساختار به رله‌محور:** صفحه‌ی «برنامه‌ها» و منطق موتور محدودیت (رزرو آپلود، سقف per-app، جارو، لیست سفید) کامل حذف شدند و صفحه‌ی «رله‌ی تطبیقی» اولین صفحه‌ی برنامه شد؛ دکمه‌ی راهنمای داخل تنظیمات و درون‌ریزی گروهی اسکن سرورها هم حذف شدند؛ راهنما و README برای برنامه‌ی رله‌محور بازنویسی شدند. توجه: پالیسی‌های QoS نسخه‌های قدیمی با خروج تمیز همان نسخه‌ها پاک می‌شوند؛ نسخه‌ی تازه دیگر پاک‌سازی خودکار ندارد.
-- **نسخه‌ی 0.9.11 — رله‌ی دوحالته:** انتخاب از پنل رله، حتی وسط استریم: «بدون تأخیر» (نردبان تطبیقی ۰٫۹٫۹) یا «بیت‌ریت ثابت» (خط تأخیر ۲٫۵ ثانیه‌ای + سقف سن ۵ ثانیه، بدون نردبان و سطل — خروجی با نرخ ورودی و ثابت).
-- **نسخه‌ی 0.9.10 — رفع مرگ خاموش رله:** افتادن نخ رله دیگر پنل را روی «در حال اجرا» گیر نمی‌اندازد و بی‌خطا نمی‌ماند — پیامش در پنل می‌نشیند و رله قابل ری‌استارت می‌شود؛ سطر پایان سشن در لاگ هم نتیجه (توقف تمیز/خطا) را ثبت می‌کند.
-- **نسخه‌ی 0.9.9 — جداسازی خواندن از نوشتن + پله‌ی ۵۰۰۰:** نخ خواننده‌ی جدا Meld را تهاجمی می‌خواند و در صف مشترک می‌ریزد؛ نخ پمپ با سقف توکن می‌فرستد و اضافه با حذف GOPهای کهنه دفع می‌شود تا تأخیر حول ۴ ثانیه بماند. نردبان: ۸۰۰۰/۶۰۰۰/۵۰۰۰/۴۰۰۰/۲۵۰۰/۱۵۰۰.
-- **نسخه‌ی 0.9.8 — صعود میانه‌ای نردبان رله:** صعود وقتی است که از ۳ پروب اخیر دست‌کم ۲ پروب بالای پله‌ی بالاتر × ۱٫۰۵ باشند، تا روی مسیر پرنوسان روی کف ۱۵۰۰ قفل نشود (لاگ 0.9.7 دقیقاً همین قفل را نشان داده بود).
-- **نسخه‌ی 0.9.7 — لاگ رله:** هر ۵ ثانیه یک نمونه از عددهای رله در فایل `LagSlice-relay-log.csv` (دسکتاپ یا Documents) ذخیره می‌شود و مسیرش در پنل نوشته می‌شود تا برای تحلیل تأخیر فرستاده شود.
-- **نسخه‌ی 0.9.6 — سقف سن صف رله:** GOP قدیمی‌تر از ۴ ثانیه دور انداخته می‌شود تا تأخیر ویور با کندشدن تخلیه تا دقیقه رشد نکند؛ سن صف و نرخ واقعی تخلیه هم در پنل وضعیت دیده می‌شوند.
-- **نسخه‌ی 0.9.5 — رفع هندشیک رله با Meld:** سوکت پذیرفته‌شده بعد از accept به blocking برمی‌گردد تا timeout هندشیک روی ویندوز واقعاً اعمال شود؛ بنر کهنه‌ی «رله شروع شد» هم با توقف رله پاک می‌شود.
-- **نسخه‌ی 0.9.4 — رفع سفیدشدن پنجره:** جاروی برنامه‌های انتخاب‌نشده دیگر موتور نمایش خود برنامه و هلپر آپدیت را نمی‌کشد.
-- **نسخه‌ی 0.9.3 — رله‌ی تطبیقی RTMP + راهنمای داخل‌برنامه‌ای:** Meld با Custom RTMP به رله‌ی لوکال می‌فرستد و رله بیت‌ریت خروجی به Kick را تطبیقی تنظیم می‌کند تا نوسان شبکه به تأخیر تبدیل نشود؛ صفحه‌ی «راهنما» کل برنامه را آموزش می‌دهد. (منتشر شده.)
+<p align="center">
+  <a href="https://github.com/thaarfknight-star/LagSlice/actions/workflows/build-rust.yml"><img src="https://github.com/thaarfknight-star/LagSlice/actions/workflows/build-rust.yml/badge.svg" alt="Build"></a>
+  <a href="https://github.com/thaarfknight-star/LagSlice/releases/latest"><img src="https://img.shields.io/github/v/release/thaarfknight-star/LagSlice?color=2DD4BF&label=release" alt="Latest release"></a>
+  <a href="https://github.com/thaarfknight-star/LagSlice/releases"><img src="https://img.shields.io/github/downloads/thaarfknight-star/LagSlice/total?color=1D9E75" alt="Downloads"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-3C3489" alt="Windows 10 | 11">
+  <img src="https://img.shields.io/badge/Tauri%20v2-Rust-534AB7" alt="Tauri v2 + Rust">
+  <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-6A62C9" alt="MIT OR Apache-2.0"></a>
+</p>
 
-## قابلیت محوری: رله‌ی RTMP با تأخیر ثابت
+<p align="center">
+  <b>English</b> ·
+  <a href="docs/readme/README.fa.md">فارسی</a>
+</p>
 
-- تحویل‌گرفتن استریم Meld روی همین سیستم (Custom RTMP به `127.0.0.1:1935/live`) و ارسال با ۲ ثانیه تأخیر و همان بیت‌ریت ورودی به سرور مقصد
-- **تک‌حالته:** استریم با ۲ ثانیه تأخیر شروع می‌شود و با همان بیت‌ریت ورودی فرستاده می‌شود؛ بافر تا ۶ ثانیه سن صف را تحمل می‌کند و مکثِ مسیر تا ۱۲۰ ثانیه همان سشن را نگه می‌دارد
-- اسکن سرورهای استریم با پینگ و تست اتصال RTMP + امتیازدهی و انتخاب بهترین سرور
-- پینگ سرور (ICMP) برای سنجش مسیر
-- لاگ رله (هر ۵ ثانیه یک نمونه) برای تحلیل تأخیر
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <b>Adaptive RTMP Relay</b><br>
+      High-performance Rust local RTMP relay buffering and forwarding your stream cleanly to MasterStream and ingest servers.
+    </td>
+    <td width="33%" valign="top">
+      <b>Ingest Server Scanner</b><br>
+      Tests latency and reachability across ingest endpoints so you always pick the cleanest route before going live.
+    </td>
+    <td width="33%" valign="top">
+      <b>Live Telemetry &amp; Persian RTL UI</b><br>
+      Clean multi-theme Persian RTL interface with real-time bitrate/stability monitoring and automatic updates.
+    </td>
+  </tr>
+</table>
 
-## ساخت
+## Install
+
+Download the latest Windows installer from [Releases](https://github.com/thaarfknight-star/LagSlice/releases/latest) and run it (elevated permissions supported for reliable network telemetry).
+
+## Features
+
+- **Focused Adaptive RTMP Relay (`relay.rs`)**: Lightweight, relay-first Rust rewrite (replacing the legacy PyQt6 version) for minimal CPU overhead while streaming.
+- **Server Latency Scanner (`scanner.rs`)**: Quickly benchmarks RTMP ingest servers to find the lowest-jitter route.
+- **Live Stream Health Monitor (`monitor.rs`)**: Tracks throughput, buffer health, and connection stability in real time.
+- **Multi-Theme UI & Auto-Updater (`updater.rs`)**: Three curated dark themes with automatic release update checks.
+
+## Architecture
+
+| Module | Responsibility |
+| --- | --- |
+| `src-tauri/src/relay.rs` | Local adaptive RTMP ingest & upstream forwarding relay |
+| `src-tauri/src/scanner.rs` | Ingest server ping & availability scanner |
+| `src-tauri/src/monitor.rs` | Real-time upload & relay health telemetry |
+| `src-tauri/src/updater.rs` | Signed release update checker |
+| `src/` | Persian RTL dashboard UI (`index.html`, `main.js`, `styles.css`) |
+
+## Development
 
 ```bash
-cd src-tauri
-cargo build --release --target x86_64-pc-windows-gnu   # کراس از لینوکس
-# یا روی ویندوز: cargo tauri build
+git clone https://github.com/thaarfknight-star/LagSlice.git
+cd LagSlice
+npm install
+npm run tauri dev
 ```
 
-## لایسنس
+## Privacy & Security
 
-دوگانه، به انتخاب مصرف‌کننده:
+LagSlice relays only the RTMP stream you explicitly configure and collects zero usage analytics or personal data.
 
-Licensed under either of Apache License, Version 2.0 (LICENSE-APACHE) or MIT license (LICENSE-MIT) at your option.
+## Contributors
 
-Copyright (c) 2026 Taha Arefi
+<table>
+  <tr>
+    <td align="center" width="200">
+      <a href="https://github.com/thaarfknight-star">
+        <img src="https://github.com/thaarfknight-star.png?size=96" width="72" height="72" alt="thaarfknight-star"><br>
+        <b>thaarfknight-star</b>
+      </a><br>
+      <sub>Creator &amp; Maintainer</sub>
+    </td>
+    <td align="center" width="200">
+      <a href="https://github.com/apps/gemini-code-assist">
+        <img src="https://www.gstatic.com/lamda/images/gemini_sparkle_v002_d4735304ff6292a690345.svg" width="72" height="72" alt="Gemini"><br>
+        <b>Gemini</b>
+      </a><br>
+      <sub>AI Co-Developer</sub>
+    </td>
+  </tr>
+</table>
 
+## License
+
+Dual-licensed under **MIT** ([LICENSE-MIT](LICENSE-MIT)) or **Apache-2.0** ([LICENSE-APACHE](LICENSE-APACHE)), at your option.
+
+<p align="center">
+  <a href="https://github.com/thaarfknight-star/LagSlice/stargazers"><img src="docs/media/star-history.svg" alt="LagSlice Star History" width="680"></a>
+</p>
